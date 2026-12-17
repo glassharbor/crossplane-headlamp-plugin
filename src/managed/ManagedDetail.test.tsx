@@ -3,7 +3,7 @@ import { Link as RouterLink, MemoryRouter, Route } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => {
-  const Container = ({ children }: any) => children;
+  const Container = ({ children }: any) => <div>{children}</div>;
   const launch = vi.fn();
   const update = vi.fn();
   (window as any).pluginLib = {
@@ -119,6 +119,58 @@ it('opens the ProviderConfig from an Activity outside the matched page route', a
   });
   fireEvent.click(screen.getByRole('link', { name: 'production' }));
   expect(screen.getByText('ProviderConfig destination')).toBeTruthy();
+});
+
+it('shows Composite Resource and Claim from metadata labels in Relationships', async () => {
+  const resource = response('v1', true);
+  mocks.clusterRequest.mockResolvedValue({
+    ...resource,
+    items: resource.items.map(item => ({
+      ...item,
+      metadata: {
+        ...item.metadata,
+        labels: {
+          'crossplane.io/composite': 'xr-webapp-storage',
+          'crossplane.io/claim-name': 'webapp-storage',
+          'crossplane.io/claim-namespace': 'production',
+        },
+      },
+    })),
+  });
+  openManagedDetail(detail);
+  render(<MemoryRouter>{mocks.launch.mock.calls[0][0].content}</MemoryRouter>);
+  await act(async () => {});
+
+  expect(screen.getByText('Relationships')).toBeTruthy();
+  expect(screen.getByText('Composite Resource:')).toBeTruthy();
+  expect(screen.getByText('xr-webapp-storage')).toBeTruthy();
+  expect(screen.getByText('Claim:')).toBeTruthy();
+  expect(screen.getByText('production/webapp-storage')).toBeTruthy();
+});
+
+it('ignores composite and claim refs when present only in metadata annotations', async () => {
+  const resource = response('v1', true);
+  mocks.clusterRequest.mockResolvedValue({
+    ...resource,
+    items: resource.items.map(item => ({
+      ...item,
+      metadata: {
+        ...item.metadata,
+        annotations: {
+          'crossplane.io/composite': 'xr-webapp-storage',
+          'crossplane.io/claim-name': 'webapp-storage',
+          'crossplane.io/claim-namespace': 'production',
+        },
+      },
+    })),
+  });
+  openManagedDetail(detail);
+  render(<MemoryRouter>{mocks.launch.mock.calls[0][0].content}</MemoryRouter>);
+  await act(async () => {});
+
+  expect(screen.queryByText('Relationships')).toBeNull();
+  expect(screen.queryByText('xr-webapp-storage')).toBeNull();
+  expect(screen.queryByText('production/webapp-storage')).toBeNull();
 });
 
 it.each([undefined, 'v1beta1'])(

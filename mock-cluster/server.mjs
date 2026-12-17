@@ -70,11 +70,11 @@ function makeConditions(state) {
 }
 
 function makeMR({ name, provider, group, kind, plural, providerConfig = 'default', health = 'ready', namespace, labels = {}, xr, claim, version = 'v1beta1', forProvider = {} }) {
-  const annotations = {};
-  if (xr) annotations['crossplane.io/composite'] = xr;
+  const compositeLabels = {};
+  if (xr) compositeLabels['crossplane.io/composite'] = xr;
   if (claim) {
-    annotations['crossplane.io/claim-name'] = claim.name;
-    annotations['crossplane.io/claim-namespace'] = claim.namespace;
+    compositeLabels['crossplane.io/claim-name'] = claim.name;
+    compositeLabels['crossplane.io/claim-namespace'] = claim.namespace;
   }
   return {
     apiVersion: `${group}/${version}`,
@@ -84,8 +84,7 @@ function makeMR({ name, provider, group, kind, plural, providerConfig = 'default
       uid: `uid-${name}`,
       namespace: namespace ?? undefined,
       creationTimestamp: '2024-01-15T10:00:00Z',
-      labels,
-      annotations: Object.keys(annotations).length ? annotations : undefined,
+      labels: { ...labels, ...compositeLabels },
       resourceVersion: '12345',
     },
     spec: { forProvider: { region: 'eu-west-1', ...forProvider }, providerConfigRef: { name: providerConfig } },
