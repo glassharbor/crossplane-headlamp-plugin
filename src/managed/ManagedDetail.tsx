@@ -206,11 +206,11 @@ function ManagedDetailView({
 
   const conditions: any[] = item?.status?.conditions ?? [];
   const failingConditions = conditions.filter((c: any) => c.status === 'False');
-  const annotations: Record<string, string> = item?.metadata?.annotations ?? {};
+  const labels: Record<string, string> = item?.metadata?.labels ?? {};
   const providerConfigRef: string = item?.spec?.providerConfigRef?.name ?? '';
-  const compositeRef: string = annotations['crossplane.io/composite'] ?? '';
-  const claimName: string = annotations['crossplane.io/claim-name'] ?? '';
-  const claimNamespace: string = annotations['crossplane.io/claim-namespace'] ?? '';
+  const compositeRef: string = labels['crossplane.io/composite'] ?? '';
+  const claimName: string = labels['crossplane.io/claim-name'] ?? '';
+  const claimNamespace: string = labels['crossplane.io/claim-namespace'] ?? '';
   const atProvider = item?.status?.atProvider;
 
   const managerInfo = detectExternalManager(item);
