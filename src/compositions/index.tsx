@@ -4,7 +4,10 @@ import { ConditionBadge } from '../common/ConditionBadge';
 import { CompositeResourceDefinition, Composition } from '../common/Resources';
 import { openCRDDetailByGroupPlural } from '../crds/CRDList';
 
-function establishedCondition(xrd: any): { isTrue: boolean | undefined; text: string } {
+function establishedCondition(xrd: CompositeResourceDefinition): {
+  isTrue: boolean | undefined;
+  text: string;
+} {
   const conditions: any[] = xrd?.jsonData?.status?.conditions ?? [];
   switch (conditions.find((c: any) => c.type === 'Established')?.status) {
     case 'True':
@@ -16,7 +19,7 @@ function establishedCondition(xrd: any): { isTrue: boolean | undefined; text: st
   }
 }
 
-function compositeType(comp: any): string {
+function compositeType(comp: Composition): string {
   const typeRef = comp?.jsonData?.spec?.compositeTypeRef;
   return typeRef ? `${typeRef.apiVersion} / ${typeRef.kind}` : '—';
 }
@@ -32,7 +35,7 @@ export default function CompositionList() {
           {
             id: 'name',
             label: 'Name',
-            getValue: (comp: any) => comp?.metadata?.name,
+            getValue: (comp: Composition) => comp?.metadata?.name,
           },
           {
             id: 'compositeType',
@@ -50,11 +53,13 @@ export default function CompositionList() {
           {
             id: 'name',
             label: 'Name',
-            getValue: (xrd: any) => xrd?.metadata?.name,
+            getValue: (xrd: CompositeResourceDefinition) => xrd?.metadata?.name,
             // The generated CRD's detail panel lists the XR instances in its Resources tab.
-            render: (xrd: any) => (
+            render: (xrd: CompositeResourceDefinition) => (
               <Link
                 component="button"
+                type="button"
+                sx={{ textAlign: 'left' }}
                 onClick={() =>
                   openCRDDetailByGroupPlural(
                     xrd.jsonData?.spec?.group ?? '',
@@ -69,18 +74,20 @@ export default function CompositionList() {
           {
             id: 'group',
             label: 'Group',
-            getValue: (xrd: any) => xrd?.jsonData?.spec?.group ?? '—',
+            getValue: (xrd: CompositeResourceDefinition) => xrd?.jsonData?.spec?.group ?? '—',
           },
           {
             id: 'kind',
             label: 'Kind',
-            getValue: (xrd: any) => xrd?.jsonData?.spec?.names?.kind ?? '—',
+            getValue: (xrd: CompositeResourceDefinition) => xrd?.jsonData?.spec?.names?.kind ?? '—',
           },
           {
             id: 'established',
             label: 'Established',
-            getValue: (xrd: any) => establishedCondition(xrd).text,
-            render: (xrd: any) => <ConditionBadge {...establishedCondition(xrd)} />,
+            getValue: (xrd: CompositeResourceDefinition) => establishedCondition(xrd).text,
+            render: (xrd: CompositeResourceDefinition) => (
+              <ConditionBadge {...establishedCondition(xrd)} />
+            ),
           },
           'age',
         ]}
